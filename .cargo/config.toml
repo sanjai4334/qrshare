@@ -1,0 +1,7 @@
+# Linux: compile against the fontconfig runtime without requiring the
+# fontconfig development package (headers / pkg-config metadata).
+[env]
+RUST_FONTCONFIG_DLOPEN = "1"
+
+[build]
+target-dir = "target"

@@ -1,0 +1,34 @@
+[package]
+name = "qrshare"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Press a global shortcut to show clipboard text as a QR code"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+slint = { version = "1.19.1", features = ["system-tray"] }
+# Enables Slint's fontconfig backend without requiring Linux fontconfig headers.
+fontique = { version = "0.12.0", features = ["fontconfig-dlopen"] }
+global-hotkey = "0.11.0"
+arboard = { version = "3.7.0", default-features = false, features = ["wayland-data-control"] }
+qrcode = { version = "0.15.0", default-features = false, features = ["std"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[dev-dependencies]
+i-slint-backend-testing = { version = "1.19.1", features = ["renderer-software"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
+opt-level = 3
+
+# COSMIC/Wayland can honor a fullscreen request without reporting
+# XDG_TOPLEVEL_STATE_FULLSCREEN. This vendored winit keeps Slint's requested
+# state and avoids the small-window-then-fullscreen transition.
+[patch.crates-io]
+winit = { path = "vendor/winit-0.30.13" }

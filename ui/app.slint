@@ -1,0 +1,86 @@
+export component Overlay inherits Window {
+    title: "QR Share";
+    no-frame: true;
+    always-on-top: true;
+    full-screen: true;
+    background: @radial-gradient(circle, #2b3a55 0%, #141b2d 55%, #090d13 100%);
+    forward-focus: key-handler;
+
+    in property <image> qr-image;
+    in property <string> status-text: "Scan this QR code with your phone";
+    in property <bool> has-qr: false;
+    callback dismiss();
+
+    // The dark backdrop covers the whole screen. Clicking it closes the overlay.
+    TouchArea {
+        clicked => { root.dismiss(); }
+    }
+
+    if root.has-qr: Rectangle {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        width: min(root.width * 0.55, min(root.height * 0.55, 440px));
+        height: self.width;
+        background: #ffffff;
+        border-radius: 12px;
+        clip: true;
+
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.qr-image;
+            image-rendering: pixelated;
+        }
+
+        TouchArea {
+            clicked => { }
+        }
+    }
+
+    if !root.has-qr: Text {
+        x: root.width * 0.10;
+        y: (root.height - self.height) / 2;
+        width: root.width * 0.80;
+        text: root.status-text;
+        color: #f8fafc;
+        font-size: 18px;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+
+    key-handler := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.dismiss();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+
+export component QrShareTray inherits SystemTrayIcon {
+    icon: @image-url("../assets/qrshare.svg");
+    title: "QR Share";
+    in property <string> shortcut: "ctrl+shift+q";
+    tooltip: "QR Share — " + shortcut;
+
+    callback show-qr();
+    callback quit();
+
+    clicked => { root.show-qr(); }
+
+    Menu {
+        MenuItem {
+            title: "Show QR from clipboard";
+            activated => { root.show-qr(); }
+        }
+
+        MenuSeparator {}
+
+        MenuItem {
+            title: "Quit QR Share";
+            activated => { root.quit(); }
+        }
+    }
+}
